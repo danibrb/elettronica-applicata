@@ -33,17 +33,21 @@ R=\frac{\rho\, l}{w \cdot t}=
 = 0{,}182\ \Omega
 $$
 
-La resistenza della pista forma un partitore con la resistenza interna dell'ADC 
-Simulo su LTsipce
+La resistenza della pista forma un partitore con la resistenza interna dell'ADC. Simulo su LTspice:
 
-![[es1a.png|300]]
+<img src="es1a.png" width="300">
 
-$V_A=4{,}999818\mathrm{V}$
-$\Delta V_1 = V_S - V_A = 5-4{,}999818 =182\ \mu\mathrm{V}$ 
+$V_A = 4{,}999818\ \mathrm{V}$
+
+$$
+\Delta V_1 = V_S - V_A = 5\ \mathrm{V} - 4{,}999818\ \mathrm{V} = 182\ \mu\mathrm{V}
+$$
 
 **Errore di misura**
 
-$$\varepsilon_1=\frac{\Delta V_1}{V_{LSB}} = 2{,}38\ \mathrm{LSB}$$
+$$
+\varepsilon_1=\frac{\Delta V_1}{V_{LSB}} = \frac{182\ \mu\mathrm{V}}{76{,}29\ \mu\mathrm{V}} \approx 2{,}38\ \mathrm{LSB}
+$$
 
 ### Caso 2 – Serie R-L ($L = 140\ \mathrm{nH}$)
 
@@ -52,49 +56,46 @@ Valuto l'impedenza della pista alla frequenza di campionamento:
 $$
 X_L=2\pi f_s L=2\pi \cdot 200\ \mathrm{kHz} \cdot 140\ \mathrm{nH} = 0{,}176\ \Omega
 $$
-Aggiungo la reattanza equivalente al circuito e simulo
 
-![[es1b.png|300]]
+Aggiungo la reattanza equivalente al circuito come resistenza e simulo:
 
-$V_B=4{,}9996419\mathrm{V}$
-$\Delta V_2 = V_S - V_B = 5-4{,}9996419 =358\ \mu\mathrm{V}$ 
+<img src="es1b.png" width="300">
 
-**Errore di misura**
+$V_B = 4{,}9996419\ \mathrm{V}$
 
-$$\varepsilon_2=\frac{\Delta V_2}{V_{LSB}} = 4{,}69\ \mathrm{LSB}$$
-
-
-### Caso 2 – Serie R-L ($L = 140\ \mathrm{nH}$) (approccio con impedenza)
+$$
+\Delta V_2 = V_S - V_B = 5\ \mathrm{V} - 4{,}9996419\ \mathrm{V} = 358\ \mu\mathrm{V}
+$$
 
 **Errore di misura**
 
 $$
-\Delta V_1=V_s\frac{R}{R+R_{in}} = 181{,}5\ \mu\mathrm{V}
-\quad\Rightarrow\quad
-\boxed{\varepsilon_1=\frac{\Delta V_1}{V_{LSB}} = 2{,}38\ \mathrm{LSB}}
+\varepsilon_2=\frac{\Delta V_2}{V_{LSB}} = \frac{358\ \mu\mathrm{V}}{76{,}29\ \mu\mathrm{V}} \approx 4{,}69\ \mathrm{LSB}
 $$
 
-### Caso 2 – Serie R-L ($L = 140\ \mathrm{nH}$)
+**Approccio alternativo con impedenza**
 
-Valuto l'impedenza della pista alla frequenza di campionamento:
+Se invece di sommare aritmeticamente $R$ e $X_L$ si usa il modulo dell'impedenza della pista,
 
 $$
-X_L=2\pi f_s L=2\pi \cdot 200\ \mathrm{kHz} \cdot 140\ \mathrm{nH} = 0{,}176\ \Omega
-\qquad
 |Z|=\sqrt{R^2+X_L^2} = 0{,}253\ \Omega
 $$
 
-**Errore di misura**
-
-L'impedenza della pista forma un partitore con $R_{in}$
+si ottiene, con lo stesso partitore su $R_{in}$:
 
 $$
 \Delta V_2 = V_s \frac{|Z|}{|Z + R_{in}|} = 5\ \mathrm{V} \cdot \frac{0{,}253}{5000{,}25} = 252{,}8\ \mu\mathrm{V}
 $$
 
 $$
-\boxed{\varepsilon_2=\frac{\Delta V_2}{V_{LSB}} = \frac{252{,}8\ \mu\mathrm{V}}{76{,}29\ \mu\mathrm{V}} = 3{,}31\ \mathrm{LSB}}
+\varepsilon_2=\frac{\Delta V_2}{V_{LSB}} = \frac{252{,}8\ \mu\mathrm{V}}{76{,}29\ \mu\mathrm{V}} = 3{,}31\ \mathrm{LSB}
 $$
+
+**Confronto**: l'approccio con la resistenza equivalente sovrastima l'errore ($4{,}69$ LSB contro $3{,}31$ LSB) perché somma aritmeticamente i contributi di $R$ e $X_L$, che in realtà si combinano in quadratura. È una stima conservativa (worst case): va bene come misura di sicurezza, ma il valore fisicamente corretto è quello con $|Z|$.
 
 ### Osservazioni
 
+- **L'effetto è dominato da $R$, non da $L$**: $X_L \approx 0{,}176\ \Omega$ è dello stesso ordine di $R = 0{,}182\ \Omega$, ma l'errore resta pochi LSB in entrambi i casi.
+- **Il valore dipende fortemente da $f_s$**: $X_L$ scala linearmente con la frequenza. A $10\ \mathrm{MHz}$ si avrebbe $X_L \approx 8{,}8\ \Omega$ e l'induttanza diverrebbe l'effetto dominante.
+- **Assunzione implicita**: l'errore è valutato alla frequenza di campionamento. Il partitore $R$-$L$ è filtrante, quindi per segnali con contenuto a frequenze diverse l'errore andrebbe valutato in funzione di $f$.
+- **Nota sulla simulazione**: sostituire l'induttore con una resistenza equivale a valutare il caso a $200\ \mathrm{kHz}$; con un'analisi `.ac` in LTspice e l'induttore reale si ritroverebbe il valore con $|Z|$.

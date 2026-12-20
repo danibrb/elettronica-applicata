@@ -28,7 +28,7 @@ $$
 La sezione è $s = w \cdot t = 250\ \mu\mathrm{m} \cdot 38\ \mu\mathrm{m} = 9{,}5 \cdot 10^{-9}\ \mathrm{m^2}$, quindi:
 
 $$
-R=\frac{\rho\, l}{w \cdot t}=
+R=\frac{\rho\cdot l}{w \cdot t}=
 \frac{17{,}241 \cdot 10^{-9}\ \Omega\,\mathrm{m} \cdot 0{,}1\ \mathrm{m}}{9{,}5 \cdot 10^{-9}\ \mathrm{m^2}}
 = 0{,}182\ \Omega
 $$
@@ -46,7 +46,7 @@ $$
 **Errore di misura**
 
 $$
-\varepsilon_1=\frac{\Delta V_1}{V_{LSB}} = \frac{182\ \mu\mathrm{V}}{76{,}29\ \mu\mathrm{V}} \approx 2{,}38\ \mathrm{LSB}
+\varepsilon_1=\frac{\Delta V_1}{V_{LSB}} = \frac{182\ \mu\mathrm{V}}{76{,}29\ \mu\mathrm{V}} = 2{,}38\ \mathrm{LSB}
 $$
 
 ### Caso 2 – Serie R-L ($L = 140\ \mathrm{nH}$)
@@ -70,7 +70,7 @@ $$
 **Errore di misura**
 
 $$
-\varepsilon_2=\frac{\Delta V_2}{V_{LSB}} = \frac{358\ \mu\mathrm{V}}{76{,}29\ \mu\mathrm{V}} \approx 4{,}69\ \mathrm{LSB}
+\varepsilon_2=\frac{\Delta V_2}{V_{LSB}} = \frac{358\ \mu\mathrm{V}}{76{,}29\ \mu\mathrm{V}} = 4{,}69\ \mathrm{LSB}
 $$
 
 **Approccio alternativo con impedenza**
@@ -81,21 +81,25 @@ $$
 |Z|=\sqrt{R^2+X_L^2} = 0{,}253\ \Omega
 $$
 
-si ottiene, con lo stesso partitore su $R_{in}$:
+<img src="es1c.png" width="300">
+
+$V_C = 4{,}9997468\ \mathrm{V}$
 
 $$
-\Delta V_2 = V_s \frac{|Z|}{|Z + R_{in}|} = 5\ \mathrm{V} \cdot \frac{0{,}253}{5000{,}25} = 252{,}8\ \mu\mathrm{V}
+\Delta V_3 = V_S - V_C = 5\ \mathrm{V} - 4{,}9997468\ \mathrm{V} = 253\ \mu\mathrm{V}
 $$
 
+**Errore di misura**
+
 $$
-\varepsilon_2=\frac{\Delta V_2}{V_{LSB}} = \frac{252{,}8\ \mu\mathrm{V}}{76{,}29\ \mu\mathrm{V}} = 3{,}31\ \mathrm{LSB}
+\varepsilon_3=\frac{\Delta V_3}{V_{LSB}} = \frac{253\ \mu\mathrm{V}}{76{,}29\ \mu\mathrm{V}} = 3{,}32\ \mathrm{LSB}
 $$
 
-**Confronto**: l'approccio con la resistenza equivalente sovrastima l'errore ($4{,}69$ LSB contro $3{,}31$ LSB) perché somma aritmeticamente i contributi di $R$ e $X_L$, che in realtà si combinano in quadratura. È una stima conservativa (worst case): va bene come misura di sicurezza, ma il valore fisicamente corretto è quello con $|Z|$.
 
-### Osservazioni
+**Confronto**: l'approccio con la resistenza equivalente sovrastima l'errore ($4{,}69$ LSB contro $3{,}32$ LSB) perché somma aritmeticamente i contributi di $R$ e $X_L$, anziché calcolare correttamente il modulo
 
-- **L'effetto è dominato da $R$, non da $L$**: $X_L \approx 0{,}176\ \Omega$ è dello stesso ordine di $R = 0{,}182\ \Omega$, ma l'errore resta pochi LSB in entrambi i casi.
-- **Il valore dipende fortemente da $f_s$**: $X_L$ scala linearmente con la frequenza. A $10\ \mathrm{MHz}$ si avrebbe $X_L \approx 8{,}8\ \Omega$ e l'induttanza diverrebbe l'effetto dominante.
-- **Assunzione implicita**: l'errore è valutato alla frequenza di campionamento. Il partitore $R$-$L$ è filtrante, quindi per segnali con contenuto a frequenze diverse l'errore andrebbe valutato in funzione di $f$.
-- **Nota sulla simulazione**: sostituire l'induttore con una resistenza equivale a valutare il caso a $200\ \mathrm{kHz}$; con un'analisi `.ac` in LTspice e l'induttore reale si ritroverebbe il valore con $|Z|$.
+### Conclusioni
+
+- **Errori di misura** (con $V_{LSB} = 76{,}29\ \mu\mathrm{V}$): solo $R$ ($0{,}182\ \Omega$) produce $2{,}38\ \mathrm{LSB}$; con $\vert{}Z\vert{}$ ($0{,}253\ \Omega$ a $200\ \mathrm{kHz}$) l'errore sale a $3{,}32\ \mathrm{LSB}$.
+- **Somma resistiva vs. modulo**: usare $R + X_L$ come resistenza equivalente sovrastima l'errore ($4{,}69\ \mathrm{LSB}$) per somma aritmetica; una simulazione `.ac` con induttore reale restituisce il caso con $\vert{}Z\vert{}$.
+- **Dipendenza dalla frequenza**: a $200\ \mathrm{kHz}$ l'impatto resta contenuto e comparabile tra $R$ e $X_L$ ($0{,}176\ \Omega$), ma al crescere della frequenza il partitore filtrante $R$-$L$ fa dominare l'induttanza (es. $X_L \approx 8{,}8\ \Omega$ a $10\ \mathrm{MHz}$).
